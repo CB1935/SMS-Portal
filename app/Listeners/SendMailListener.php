@@ -33,13 +33,19 @@ class SendMailListener implements ShouldQueue
      */
     public function handle(SendMail $event)
     {
-        if ($event->config){
-            Config::set('mail', $event->config);
+        $mail_host=get_settings('mail_host');
+        $mail_username=get_settings('mail_username');
+        $mail_password=get_settings('mail_password');
+
+        if ($mail_host && $mail_username && $mail_password) {
+            if ($event->config){
+                Config::set('mail', $event->config);
+            }
+            Mail::send('sendMail', ['htmlData' => $event->message], function ($message) use ($event) {
+                $message->to($event->to)->subject
+                ($event->subject);
+            });
         }
-        Mail::send('sendMail', ['htmlData' => $event->message], function ($message) use ($event) {
-            $message->to($event->to)->subject
-            ($event->subject);
-        });
     }
     public $tries = 2;
 

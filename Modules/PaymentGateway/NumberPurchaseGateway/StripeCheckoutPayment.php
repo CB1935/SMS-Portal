@@ -176,7 +176,13 @@ class StripeCheckoutPayment implements PaymentInterface
 
 
             if ($isAssigned){
-                $isAssigned->update(['expire_date'=>$time]);
+                // $isAssigned->update(['expire_date'=>$time]);
+                if ($isAssigned->expire_date > now()) {
+                    $expireDate = Carbon::parse($isAssigned->expire_date);
+                    $isAssigned->update(['expire_date'=>$expireDate->addMonth()]);
+                }else {
+                    $isAssigned->update(['expire_date'=>$time]);
+                }
             }else {
                 $auth_customer->numbers()->create(['number_id' => $this->number->id,'dynamic_gateway_id'=>$this->number->dynamic_gateway_id ,'number' => $this->number->number, 'expire_date' => $time, 'cost' => $this->number->sell_price,
                     'sms_capability'=>$this->number->sms_capability,'mms_capability'=>$this->number->mms_capability,'voice_capability'=>$this->number->voice_capability,

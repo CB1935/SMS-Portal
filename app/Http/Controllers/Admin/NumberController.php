@@ -84,6 +84,20 @@ class NumberController extends Controller
                 }
                 return $status;
             })
+            ->addColumn('customers', function ($q) {
+                $c = [];
+                $customerNumbers = CustomerNumber::with('customer')->where('number_id', $q->id)->get();
+
+                foreach ($customerNumbers as $customerNumber) {
+                    if ($customerNumber->customer) {
+                        $c[] = trim($customerNumber->customer->fullname) .
+                            ' (' . $customerNumber->customer->email . ')';
+                    }
+                }
+
+                $count=count($c);
+                return "<div class='show-more' style='max-width: 500px;white-space: pre-wrap'>" . implode(", ", $c). " </div>";
+            })
             ->addColumn('action', function ($q) {
                 $customerNumber = CustomerNumber::where('number_id', $q->id)->first();
 
@@ -114,7 +128,7 @@ class NumberController extends Controller
                 return $buttons;
             })
 
-            ->rawColumns(['action','number','from','status','purch_price','sell_price','capabilities'])
+            ->rawColumns(['action','number','from','status','purch_price','sell_price','capabilities','customers'])
             ->toJson();
     }
     public function create(){
@@ -370,7 +384,7 @@ class NumberController extends Controller
             if (!$number) return back()->with('fail', 'Number not found');
 
             $isAssigned = $customer->numbers()->where('number_id', $number->id)->first();
-            if ($isAssigned && $isAssigned->expire_date > now()) return back()->with('fail',  trans('admin.message.number_assigned'));
+            if ($isAssigned && $isAssigned->expire_date > now()->addWeek()) return back()->with('fail',  trans('admin.message.number_assigned'));
 
             $number_request->status=$request->status;
             $number_request->save();
@@ -427,7 +441,13 @@ class NumberController extends Controller
             $time = Carbon::now()->addMonth();
 
             if ($isAssigned){
-                $isAssigned->update(['expire_date'=>$time]);
+                if ($isAssigned->expire_date > now()) {
+                    $expireDate = Carbon::parse($isAssigned->expire_date);
+                    $isAssigned->update(['expire_date'=>$expireDate->addMonth()]);
+                }else {
+                    $isAssigned->update(['expire_date'=>$time]);
+                }
+                // $isAssigned->update(['expire_date'=>$time]);
             }else {
                 $customer->numbers()->create(['number_id' => $number->id,'dynamic_gateway_id'=>$number->dynamic_gateway_id ,'number' => $number->number, 'expire_date' => $time, 'cost' => $number->sell_price,
                     'sms_capability'=>$number->sms_capability,'mms_capability'=>$number->mms_capability,'voice_capability'=>$number->voice_capability,

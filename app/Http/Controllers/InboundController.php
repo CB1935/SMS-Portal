@@ -42,6 +42,7 @@ use Illuminate\Support\Str;
 use DateTime;
 use App\Models\BillingRequest;
 use App\Models\Plan;
+use App\Models\InboundData;
 use Carbon\Carbon;
 class InboundController extends Controller
 {
@@ -54,6 +55,11 @@ class InboundController extends Controller
 
     public function process($type, Request $request)
     {
+        $inboundData = new InboundData();
+        $inboundData->type = $type;
+        $inboundData->data = json_encode($request->all());;
+        $inboundData->status = 'pending';
+        $inboundData->save();
 
         try {
             $json = [];
@@ -184,7 +190,7 @@ class InboundController extends Controller
             }
 
 
-            $this->inboundMessage($type, $From, $To, $Body, $messageObj, $json, $requestData, $sms_type);
+            $this->inboundMessage($type, $From, $To, $Body, $messageObj, $json, $requestData, $sms_type,$inboundData->id);
 
         } catch (\Exception $ex) {
             Log::error($ex->getMessage());
@@ -598,7 +604,7 @@ class InboundController extends Controller
         return Exception::where('contact_id',$contact->id)->where('type','block')->count()>0;
     }
 
-    function inboundMessage($type, $From, $To, $Body='text', $messageObj, $json, $requestData = null, $sms_type)
+    function inboundMessage($type, $From, $To, $Body='text', $messageObj, $json, $requestData = null, $sms_type,$inboundId)
     {
         Log::info($To);
         $customer_number = CustomerNumber::where('number', $To)
@@ -794,6 +800,11 @@ class InboundController extends Controller
 //                SendMail::dispatch($customer->email, 'New Message', $Body);
 //            }
 //        }
+        $inboundData = InboundData::where('id',$inboundId)->first();
+        if ($inboundData) {
+            $inboundData->status = 'success';
+            $inboundData->save();
+        }
 
         $this->generateResponse($type); // NB: If you are adding new sms gateway make sure you return response based on type
 

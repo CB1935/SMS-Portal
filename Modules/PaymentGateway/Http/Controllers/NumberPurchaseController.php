@@ -55,7 +55,7 @@ class NumberPurchaseController extends Controller
 
 
         $pre_number = auth('customer')->user()->numbers()->where('number_id', $number->id)->first();
-        if (isset($pre_number) && $pre_number->expire_date > now()) {
+        if (isset($pre_number) && $pre_number->expire_date > now()->addWeek()) {
             return redirect()->route('customer.numbers.purchase')->with('fail', 'You have already this number');
         }
 

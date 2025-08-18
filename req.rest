@@ -191,17 +191,17 @@ Content-Type: application/json
 
 # {
 
-# # }
-# GET http://localhost:8000/inbound/voicehub
-# Content-Type: application/json
-# Accept: application/json
-
-# {
-#     "sender":"+61483902973",
-#     "dest":"61483902979",
-#     "message":"gbglobal123456",
-#     "type": 0
 # }
+GET http://localhost:8000/inbound/twilio
+Content-Type: application/json
+Accept: application/json
+
+{
+    "sender":"+61483902973",
+    "dest":"61483902979",
+    "message":"gbglobal123456",
+    "type": 0
+}
 
 POST http://localhost:8000/stripe/webhook
 Content-Type: application/json

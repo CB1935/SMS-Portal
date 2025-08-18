@@ -36,6 +36,7 @@
                                 <th>@lang('admin.table.number')</th>
                                 <th>@lang('admin.form.platform')</th>
                                 <th>@lang('Capabilities')</th>
+                                <th>@lang('Customers')</th>
                                 <th>@lang('admin.form.purchase_price')</th>
                                 <th>@lang('admin.form.sell_price')</th>
                                 <th>@lang('admin.form.status')</th>
@@ -100,6 +101,7 @@
     <script src="{{asset('plugins/datatables-responsive/js/dataTables.responsive.min.js')}}"></script>
     <script src="{{asset('plugins/datatables-responsive/js/responsive.bootstrap4.min.js')}}"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="{{asset('js/readmore.min.js')}}"></script>
     <script>
         "use strict";
         $('#numbers').DataTable({
@@ -111,12 +113,16 @@
                 { "data": "number" },
                 { "data": "from" },
                 { "data": "capabilities" },
+                { "data": "customers" },
                 { "data": "purch_price" },
                 { "data": "sell_price" },
                 { "data": "status" },
                 { "data": "created_at" },
                 { "data": "action" },
-            ]
+            ],
+            fnInitComplete: function(oSettings, json) {
+                $(".show-more").css('overflow', 'hidden').readmore({collapsedHeight: 20,moreLink: '<a href="#">More</a>',lessLink: '<a href="#">Less</a>'});
+            }
         });
     </script>
         <script>
