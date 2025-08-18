@@ -1,0 +1,411 @@
+
+### Send POST request with json body
+GET http://localhost:8000/gateway/notification?message_id=1&status=1&sent_date=12/12/2021&part_number=23&message_cost=10&message_status=DELIVRD&dlr_date=19/10/2021
+Content-Type: application/json
+
+{
+}
+
+### Send POST request with json body
+GET http://localhost:8000/api/trash-file?id=25
+Content-Type: application/json
+Authorization: Bearer 7|HRuK1J86VlcucZ2tOkQVDxBPmEc7R0t8kHa2abBH
+
+{
+}
+### Send POST request with json body
+GET http://localhost:8000/api/chheck/balance
+Content-Type: application/json
+Authorization: Bearer 3|TA8NaJrpJtDQBNQ4HGmLj0c3uHLW1BCO64s3WAVL
+
+{
+}
+
+
+
+### Send POST request with json body
+GET /inbound/ejointech
+Content-Type: application/json
+Accept: application/json
+
+{
+    "type":"recv-sms",
+    "sms_num":1,
+    "sms":[
+        [
+            0,
+            "1.02",
+            1548407412,
+            "8613715266978",
+            "",
+            "U2VuZGVyOiA4NNTEwOAzDQpTTVNDOiA4NjEzODAwNzU1NTAwDQpTQ1RTOiAxOTAxMjUDQp5YXE="
+        ]
+    ]
+}
+
+### Send POST request with json body
+GET http://localhost:8000/inbound/twilio
+Content-Type: application/json
+Accept: application/json
+
+{
+    "From":"+8801737030303",
+    "To":"18338200000",
+    "Body":"stop"
+}
+
+
+### Send POST request with json body
+POST http://e382-103-88-143-114.ngrok.io/payment/coin/webhook
+
+### Send GET request with json body
+GET http://localhost:8000/api/inbox/list
+Content-Type: application/json
+Authorization: Bearer 4|SqjbmZLvjKJPHE7j8HsMI42zFrEpMeQDVRTZkV2b
+
+{
+}
+
+
+### Send GET request with json body
+GET http://localhost:8000/api/check/balance
+Content-Type: application/json
+Authorization: Bearer 3|TA8NaJrpJtDQBNQ4HGmLj0c3uHLW1BCO64s3WAVL
+
+{
+}
+
+### Send GET request with json body
+GET http://localhost:8000/api/sent/list
+Content-Type: application/json
+Authorization: Bearer 4|SqjbmZLvjKJPHE7j8HsMI42zFrEpMeQDVRTZkV2b
+
+{
+}
+
+### Send GET request with json body
+GET http://localhost:8000/api/group/list
+Content-Type: application/json
+Authorization: Bearer 4|SqjbmZLvjKJPHE7j8HsMI42zFrEpMeQDVRTZkV2b
+
+{
+}
+
+### Send GET request with json body
+GET http://localhost:8000/api/group/contact/list
+Content-Type: application/json
+Authorization: Bearer 4|SqjbmZLvjKJPHE7j8HsMI42zFrEpMeQDVRTZkV2b
+
+{
+    "id": "1"
+}
+
+### Send GET request with json body
+GET http://localhost:8000/api/customer/number
+Content-Type: application/json
+Authorization: Bearer 4|SqjbmZLvjKJPHE7j8HsMI42zFrEpMeQDVRTZkV2b
+
+{
+    "type": "number"
+}
+
+### Send GET request with json body
+GET http://e382-103-88-143-114.ngrok.io/api/customer/number
+Content-Type: application/json
+Authorization: Bearer 12|96uGMe09HgV1e9i4IPV9lQoLpH9NCX6CdkVanDzU
+
+{
+    "type": "whatsapp"
+}
+
+### Send GET request with json body
+GET http://localhost:8000/api/sms/template
+Content-Type: application/json
+Authorization: Bearer 4|SqjbmZLvjKJPHE7j8HsMI42zFrEpMeQDVRTZkV2b
+
+{
+    "id": "1"
+}
+
+### Send GET request with json body
+GET http://localhost:8000/api/campaign/list
+Content-Type: application/json
+Authorization: Bearer 4|SqjbmZLvjKJPHE7j8HsMI42zFrEpMeQDVRTZkV2b
+
+{
+}
+
+### Send GET request with json body
+GET http://localhost:8000/api/sender-id
+Content-Type: application/json
+Authorization: Bearer 13|Sj0ReyVGMovenzCljfdJ9tbOaoyZcHHuoicNZcaW
+
+{
+}
+
+### Send GET request with json body
+POST http://localhost:8000/plivo/webhook/1
+Content-Type: application/json
+
+{
+    "From": "34234234",
+    "To": "34234234"
+}
+
+### Send GET request with json body
+POST http://localhost:8000/plivo/webhook/1
+Content-Type: application/json
+
+{
+    "From": "34234234",
+    "To": "34234234"
+}
+
+### Send GET request with json body
+# POST http://localhost:8000/api/sent/compose?api_key=1|rX6QYReZnEwZgSx56qNIOOnhQmoeAvViBRJ88fnF&from_type=number&contact=01883998671,017232343534, 3435443&sender_id=1&body=message&isSchedule=on&schedule=02/24/2022 12:00 AM;
+# Content-Type: application/json
+
+# {
+#     "From": "34234234",
+#     "To": "34234234"
+# }
+
+# GET http://localhost:8000/api/sent/compose?api_key=1|PXGJ14VHxFHGswX1XancGwzGYXRPijIctYZoHrm70aa07e5b&from=61483903210&to=+8801933748179&body=text message&schedule=2025-04-10%2017%3A40
+# Content-Type: application/json
+
+# {
+
+# }
+
+# GET http://localhost:8000/api/verify/auth
+# Content-Type: application/json
+# Authorization: Bearer 1|PXGJ14VHxFHGswX1XancGwzGYXRPijIctYZoHrm70aa07e5b
+
+# {
+#     "challenge" :"mAWpGnyeTZgguOPYlWitGPlRJYIhoLMy"
+# }
+
+# GET http://localhost:8000/api/sent/compose/voicehub?from=61483902979&to=+8801933748179&text=text message&schedule=2025-04-10%2017%3A40
+# Content-Type: application/json
+# Authorization: Bearer 1|PXGJ14VHxFHGswX1XancGwzGYXRPijIctYZoHrm70aa07e5b
+
+# {
+
+# # }
+# GET http://localhost:8000/inbound/voicehub
+# Content-Type: application/json
+# Accept: application/json
+
+# {
+#     "sender":"+61483902973",
+#     "dest":"61483902979",
+#     "message":"gbglobal123456",
+#     "type": 0
+# }
+
+POST http://localhost:8000/stripe/webhook
+Content-Type: application/json
+Accept: application/json
+
+{
+  "id": "evt_1RtSUmIk5xKUPoaxpbcHLgE2",
+  "object": "event",
+  "api_version": "2020-08-27",
+  "created": 1754568031,
+  "data": {
+    "object": {
+      "id": "sub_1RtSUiIk5xKUPoax2y6Urk4e",
+      "object": "subscription",
+      "application": null,
+      "application_fee_percent": null,
+      "automatic_tax": {
+        "disabled_reason": null,
+        "enabled": false,
+        "liability": null
+      },
+      "billing_cycle_anchor": 1754568028,
+      "billing_cycle_anchor_config": null,
+      "billing_mode": {
+        "type": "classic"
+      },
+      "billing_thresholds": null,
+      "cancel_at": null,
+      "cancel_at_period_end": false,
+      "canceled_at": null,
+      "cancellation_details": {
+        "comment": null,
+        "feedback": null,
+        "reason": null
+      },
+      "collection_method": "charge_automatically",
+      "created": 1754568028,
+      "currency": "usd",
+      "current_period_end": 1757246428,
+      "current_period_start": 1754568028,
+      "customer": "cus_Sp6iKU4kjDUo6b",
+      "days_until_due": null,
+      "default_payment_method": "pm_1RtSUhIk5xKUPoaxpvSgprnC",
+      "default_source": null,
+      "default_tax_rates": [],
+      "description": null,
+      "discount": null,
+      "discounts": [],
+      "ended_at": null,
+      "invoice_settings": {
+        "account_tax_ids": null,
+        "issuer": {
+          "type": "self"
+        }
+      },
+      "items": {
+        "object": "list",
+        "data": [
+          {
+            "id": "si_Sp6iosgqE5dCql",
+            "object": "subscription_item",
+            "billing_thresholds": null,
+            "created": 1754568028,
+            "current_period_end": 1757246428,
+            "current_period_start": 1754568028,
+            "discounts": [],
+            "metadata": {},
+            "plan": {
+              "id": "price_1RtSUZIk5xKUPoaxJUOQPC0D",
+              "object": "plan",
+              "active": true,
+              "aggregate_usage": null,
+              "amount": 100,
+              "amount_decimal": "100",
+              "billing_scheme": "per_unit",
+              "created": 1754568019,
+              "currency": "usd",
+              "interval": "month",
+              "interval_count": 1,
+              "livemode": false,
+              "metadata": {
+                "planReq": "5"
+              },
+              "meter": null,
+              "nickname": null,
+              "product": "prod_Sp6hsibkKIkOJM",
+              "tiers_mode": null,
+              "transform_usage": null,
+              "trial_period_days": null,
+              "usage_type": "licensed"
+            },
+            "price": {
+              "id": "price_1RtSUZIk5xKUPoaxJUOQPC0D",
+              "object": "price",
+              "active": true,
+              "billing_scheme": "per_unit",
+              "created": 1754568019,
+              "currency": "usd",
+              "custom_unit_amount": null,
+              "livemode": false,
+              "lookup_key": null,
+              "metadata": {
+                "planReq": "5"
+              },
+              "nickname": null,
+              "product": "prod_Sp6hsibkKIkOJM",
+              "recurring": {
+                "aggregate_usage": null,
+                "interval": "month",
+                "interval_count": 1,
+                "meter": null,
+                "trial_period_days": null,
+                "usage_type": "licensed"
+              },
+              "tax_behavior": "unspecified",
+              "tiers_mode": null,
+              "transform_quantity": null,
+              "type": "recurring",
+              "unit_amount": 100,
+              "unit_amount_decimal": "100"
+            },
+            "quantity": 1,
+            "subscription": "sub_1RtSUiIk5xKUPoax2y6Urk4e",
+            "tax_rates": []
+          }
+        ],
+        "has_more": false,
+        "total_count": 1,
+        "url": "/v1/subscription_items?subscription=sub_1RtSUiIk5xKUPoax2y6Urk4e"
+      },
+      "latest_invoice": "in_1RtSUiIk5xKUPoaxQbX4n2Li",
+      "livemode": false,
+      "metadata": {},
+      "next_pending_invoice_item_invoice": null,
+      "on_behalf_of": null,
+      "pause_collection": null,
+      "payment_settings": {
+        "payment_method_options": {
+          "acss_debit": null,
+          "bancontact": null,
+          "card": {
+            "network": null,
+            "request_three_d_secure": "automatic"
+          },
+          "customer_balance": null,
+          "konbini": null,
+          "sepa_debit": null,
+          "us_bank_account": null
+        },
+        "payment_method_types": null,
+        "save_default_payment_method": "off"
+      },
+      "pending_invoice_item_interval": null,
+      "pending_setup_intent": null,
+      "pending_update": null,
+      "plan": {
+        "id": "price_1RtSUZIk5xKUPoaxJUOQPC0D",
+        "object": "plan",
+        "active": true,
+        "aggregate_usage": null,
+        "amount": 100,
+        "amount_decimal": "100",
+        "billing_scheme": "per_unit",
+        "created": 1754568019,
+        "currency": "usd",
+        "interval": "month",
+        "interval_count": 1,
+        "livemode": false,
+        "metadata": {
+          "planReq": "5"
+        },
+        "meter": null,
+        "nickname": null,
+        "product": "prod_Sp6hsibkKIkOJM",
+        "tiers_mode": null,
+        "transform_usage": null,
+        "trial_period_days": null,
+        "usage_type": "licensed"
+      },
+      "quantity": 1,
+      "schedule": null,
+      "start_date": 1754568028,
+      "status": "active",
+      "test_clock": null,
+      "transfer_data": null,
+      "trial_end": null,
+      "trial_settings": {
+        "end_behavior": {
+          "missing_payment_method": "create_invoice"
+        }
+      },
+      "trial_start": null
+    },
+    "previous_attributes": {
+      "default_payment_method": null,
+      "status": "incomplete"
+    }
+  },
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": null,
+    "idempotency_key": "c9bb58a4-84da-4711-912c-bed72aac3351"
+  },
+  "type": "customer.subscription.updated"
+}
+
