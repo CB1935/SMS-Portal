@@ -90,8 +90,14 @@ class NumberController extends Controller
 
                 foreach ($customerNumbers as $customerNumber) {
                     if ($customerNumber->customer) {
-                        $c[] = trim($customerNumber->customer->fullname) .
-                            ' (' . $customerNumber->customer->email . ')';
+                        // $c[] = trim($customerNumber->customer->fullname) .
+                        //     ' (' . $customerNumber->customer->email . ')';
+                        $value = trim($customerNumber->customer->fullname) .
+                        ' (' . $customerNumber->customer->email . ')';
+
+                        if (!in_array($value, $c)) {
+                            $c[] = $value;
+                        }
                     }
                 }
 
