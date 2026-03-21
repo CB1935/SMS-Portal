@@ -96,7 +96,7 @@ class StripeCheckoutPayment implements PaymentInterface
 
            $price= $stripe->prices->create([
                 'unit_amount' => $this->amount *100,
-                'currency' => 'usd',
+                'currency' => 'aud',
                 'product' => $product->id,
             ]);
 

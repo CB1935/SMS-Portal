@@ -80,7 +80,7 @@ class StripeCheckoutPayment implements PaymentInterface
             $price = json_decode(get_settings('senderid_price'))->sender_id_price;
            $price= $stripe->prices->create([
                 'unit_amount' => $price *100,
-                'currency' => 'usd',
+                'currency' => 'aud',
                 'product' => $product->id,
             ]);
 

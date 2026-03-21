@@ -75,31 +75,64 @@ class ReportController extends Controller
 
     //Message Reports
     public function message_report(Request  $request){
-        $data['request_data']=$request->only('main_type','sub_type','date');
+        $data['request_data']=$request->only('main_type','sub_type','date','destination','type');
 
         return view('customer.report.message_report', $data);
     }
 
 
+    public function message_reports_download(Request $request)
+    {
+        $message_logs = $this->applyFilters(
+            MessageLog::orderByDesc('created_at')->where('customer_id', auth('customer')->user()->id)->with('campaign', 'user'),
+            $request
+        )->get();
+
+        $csvFileName = 'message_reports_' . now()->format('Ymd_His') . '.csv';
+
+        $headers = [
+            "Content-type" => "text/csv",
+            "Content-Disposition" => "attachment; filename=$csvFileName",
+            "Pragma" => "no-cache",
+            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
+            "Expires" => "0"
+        ];
+
+        $callback = function () use ($message_logs) {
+            $file = fopen('php://output', 'w');
+
+            fputcsv($file, ['Message ID', 'Profile Name', 'Email', 'Sending Number', 'Receiving Number', 'Status', 'Type', 'Campaign Title', 'Message', 'SMS Count', 'Character Count', 'Time', 'Date', 'Message Credit']);
+
+            foreach ($message_logs as $log) {
+                fputcsv($file, [
+                    $log->id,
+                    optional($log->user)->full_name,
+                    optional($log->user)->email,
+                    $log->from,
+                    $log->to,
+                    $log->status,
+                    $this->resolveMessageType($log->from_type),
+                    optional($log->campaign)->title ?? 'N/A',
+                    $log->body,
+                    $this->getSmsCount($log->body),
+                    $this->getCharacterCount($log->body),
+                    optional($log->created_at)->format('H:i A'),
+                    optional($log->created_at)->format('d-m-Y'),
+                    $log->credit_cost,
+                ]);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+
     public function getAllReports(Request $request){
 
-        $message_logs = MessageLog::orderByDesc('created_at')->where('customer_id', auth('customer')->user()->id);
+        $message_logs = $this->applyFilters(MessageLog::orderByDesc('created_at')->where('customer_id', auth('customer')->user()->id), $request);
 
-        if ($request->destination) {
-            $message_logs = $message_logs->where('status', $request->destination);
-        }
-
-        if ($request->date) {
-            $dates = explode('-', $request->date);
-            $fromDateFilter = isset($dates[0]) ? $dates[0] : Carbon::now()->subDays(3);
-            $fromDate = date("Y-m-d", strtotime($fromDateFilter));
-            $toDateFilter = isset($dates[1]) ? $dates[1] : Carbon::now();
-            $toDate = date("Y-m-d", strtotime($toDateFilter));
-            $message_logs = $message_logs->whereBetween('created_at', [$fromDate, $toDate]);
-        }
-        if ($request->type) {
-            $message_logs = $message_logs->where('type', $request->type);
-        }
         return datatables()->of($message_logs)
 
             ->addColumn('profile', function ($q) {
@@ -112,15 +145,7 @@ class ReportController extends Controller
             ->addColumn('details', function ($q) {
                 $type='';
 
-                if($q->from_type=='sms'){
-                    $type='SMS';
-                }else if($q->from_type=='whatsapp'){
-                    $type='Whatsapp';
-                }else if($q->from_type=='sender_id'){
-                    $type='Sender Id';
-                }else{
-                    $type=$q->from_type;
-                }
+                $type = $this->resolveMessageType($q->from_type);
                 $type='<h6>Type:'.$type.'</h6>';
                 $title='<h6>Campaign Title:'.$q->campaign->title ?? ' N/A '.'</h6>';
                 $date='<h6>Date:'.formatDate($q->created_at).'</h6>';
@@ -147,29 +172,10 @@ class ReportController extends Controller
                 return $q->body;
             })
             ->addColumn('characters_count', function ($q) {
-
-                return strlen($q->body);
+                return $this->getCharacterCount($q->body);
             })
             ->addColumn('total', function ($q) {
-
-                $totalCount=1;
-                $requestCharacters=$q->body;
-                $characters=mb_strlen($requestCharacters, "UTF-8");
-                if (strlen($requestCharacters) != strlen(utf8_decode($requestCharacters))) {
-                    if($characters && $characters > 70){
-                        $grandTotal=ceil($characters / 70);
-                        if($grandTotal > 1)
-                            $totalCount= $grandTotal;
-                    }
-                }else {
-                    if($characters && $characters > 155){
-                        $grandTotal=ceil($characters / 155);
-                        if($grandTotal > 1)
-                            $totalCount= $grandTotal;
-                    }
-                }
-
-                return $totalCount;
+                return $this->getSmsCount($q->body);
             })
 
             ->rawColumns(['profile','details','status'])
@@ -177,4 +183,83 @@ class ReportController extends Controller
             ->toJson();
     }
 
+
+    protected function applyFilters($message_logs, Request $request)
+    {
+        if ($request->destination) {
+            $message_logs = $message_logs->where('status', $request->destination);
+        }
+
+        if ($request->filled('date')) {
+            [$fromDate, $toDate] = $this->parseDateRange($request->date);
+            $message_logs = $message_logs->whereBetween('created_at', [$fromDate, $toDate]);
+        }
+
+        if ($request->type) {
+            $message_logs = $message_logs->where('type', $request->type);
+        }
+
+        if ($request->filled('search')) {
+            $search = trim($request->search);
+            $message_logs = $message_logs->where(function ($query) use ($search) {
+                $query->where('id', 'like', "%{$search}%")
+                    ->orWhere('from', 'like', "%{$search}%")
+                    ->orWhere('to', 'like', "%{$search}%")
+                    ->orWhere('body', 'like', "%{$search}%")
+                    ->orWhere('status', 'like', "%{$search}%")
+                    ->orWhereHas('campaign', function ($campaignQuery) use ($search) {
+                        $campaignQuery->where('title', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        return $message_logs;
+    }
+
+    protected function parseDateRange(string $dateRange): array
+    {
+        $dates = array_map('trim', explode(' - ', $dateRange));
+        $fromDate = Carbon::parse($dates[0] ?? Carbon::now()->subDays(3))->startOfDay();
+        $toDate = Carbon::parse($dates[1] ?? Carbon::now())->endOfDay();
+
+        return [$fromDate, $toDate];
+    }
+
+    protected function getCharacterCount(?string $messageBody): int
+    {
+        return mb_strlen($messageBody ?? '', 'UTF-8');
+    }
+
+    protected function getSmsCount(?string $messageBody): int
+    {
+        $messageBody = $messageBody ?? '';
+        $characters = $this->getCharacterCount($messageBody);
+
+        if ($characters === 0) {
+            return 0;
+        }
+
+        if (strlen($messageBody) != strlen(utf8_decode($messageBody))) {
+            return $characters > 70 ? (int) ceil($characters / 70) : 1;
+        }
+
+        return $characters > 155 ? (int) ceil($characters / 155) : 1;
+    }
+
+    protected function resolveMessageType(?string $fromType): string
+    {
+        if ($fromType == 'sms') {
+            return 'SMS';
+        }
+
+        if ($fromType == 'whatsapp') {
+            return 'Whatsapp';
+        }
+
+        if ($fromType == 'sender_id') {
+            return 'Sender Id';
+        }
+
+        return (string) $fromType;
+    }
 }

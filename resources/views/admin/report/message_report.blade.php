@@ -62,9 +62,9 @@
                                 <th>{{trans('admin.to')}}</th>
                                 <th>{{trans('admin.status')}}</th>
                                 <th>{{trans('admin.sms_count')}}</th>
+                                <th>{{trans('admin.character_count')}}</th>
                                 {{-- <th>{{trans('admin.title_sms')}}</th> --}}
                                 <th>{{trans('admin.sms_content')}}</th>
-                                <th>{{trans('admin.character_count')}}</th>
                             </tr>
 
                             </thead>
@@ -192,29 +192,27 @@
                 { "data": "to" },
                 { "data": "status" },
                 { "data": "total" },
+                { "data": "characters_count" },
                 // { "data": "title_sms" },
                 { "data": "body" },
-                { "data": "characters_count" },
             ],
         });
 
         $('.download_csv').on('click', function() {
-            let allDataArray = orderDataTable.rows({ page: 'current' }).data().toArray();
-            let ids = allDataArray.map(function(row) {
-                return row.id;
-            });
+            const params = new URLSearchParams(window.location.search);
+            const searchValue = orderDataTable.search().trim();
 
-            let queryString = $.param({ ids: ids });
+            if (searchValue) {
+                params.set('search', searchValue);
+            } else {
+                params.delete('search');
+            }
 
-            window.open('/admin/message/reports/download?' + queryString, '_blank');
-
+            window.open('{{route('admin.message.reports.download')}}?' + params.toString(), '_blank');
         });
         //Date range picker
         $('#reservation').daterangepicker();
 
-        $(document).ready(function(){
-            $('#reservation').val('');
-        });
         $(document).on('click','.cancelBtn', function (e){
             $('#reservation').val('');
         });

@@ -101,7 +101,7 @@ class StripePayment implements PaymentInterface
         $price = json_decode(get_settings('senderid_price'))->sender_id_price;
         return $stripe->charges->create([
             'amount' => $price * 100,
-            'currency' => "USD",
+            'currency' => 'AUD',
             'source' => $req->stripeToken,
             'description' => 'User:' . auth('customer')->user()->email . ' changed number to ' . $sender_id,
         ]);

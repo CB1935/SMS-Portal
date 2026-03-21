@@ -60,9 +60,9 @@
                                 <th>{{trans('To')}}</th>
                                 <th>{{trans('Status')}}</th>
                                 <th>{{trans('SMS Count')}}</th>
+                                <th>{{trans('Characters Count.')}}</th>
                                 {{-- <th>{{trans('Title SMS')}}</th> --}}
                                 <th>{{trans('SMS Content')}}</th>
-                                <th>{{trans('Characters Count.')}}</th>
                             </tr>
                             </thead>
 
@@ -107,7 +107,7 @@
                                 </div>
                                 <div class="form-group col-md-12 mt-2">
                                     <label for="">Status</label>
-                                    <select name="status" id="" class="form-control">
+                                    <select name="destination" id="" class="form-control">
                                         <option  value="">--Select Status--</option>
                                             <option {{isset($request_data['destination']) && $request_data['destination']=='failed'?'selected':''}} value="failed">
                                                 {{trans('admin.failed')}}</option>
@@ -171,31 +171,29 @@
                 { "data": "to" },
                 { "data": "status" },
                 { "data": "total" },
+                { "data": "characters_count" },
                 // { "data": "title_sms" },
                 { "data": "body" },
-                { "data": "characters_count" },
             ]
         });
 
         $('.download_csv').on('click', function() {
-            let allDataArray = orderDataTable.rows({ page: 'current' }).data().toArray();
-            let ids = allDataArray.map(function(row) {
-                return row.id;
-            });
+            const params = new URLSearchParams(window.location.search);
+            const searchValue = orderDataTable.search().trim();
 
-            let queryString = $.param({ ids: ids });
+            if (searchValue) {
+                params.set('search', searchValue);
+            } else {
+                params.delete('search');
+            }
 
-            window.open('/admin/message/reports/download?' + queryString, '_blank');
-
+            window.open('{{route('customer.download.messages.report')}}?' + params.toString(), '_blank');
         });
 
 
         //Date range picker
         $('#reservation').daterangepicker();
 
-        $(document).ready(function(){
-            $('#reservation').val('');
-        });
         $(document).on('click','.cancelBtn', function (e){
             $('#reservation').val('');
         });

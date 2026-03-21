@@ -117,7 +117,7 @@ class StripePayment implements PaymentInterface
 
         return $stripe->charges->create([
             'amount' => $amount * 100,
-            'currency' => "USD",
+            'currency' => 'AUD',
             'source' => $request->stripeToken,
             'description' => 'User:' . auth('customer')->user()->email,
         ]);

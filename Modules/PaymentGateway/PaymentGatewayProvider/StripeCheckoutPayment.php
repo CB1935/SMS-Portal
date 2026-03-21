@@ -101,7 +101,7 @@ class StripeCheckoutPayment implements PaymentInterface
             if ($recurring_type == 'custom') {
                 $price= $stripe->prices->create([
                     'unit_amount' => $this->plan->price *100,
-                    'currency' => 'usd',
+                    'currency' => 'aud',
                     'product' => $product->id,
                 ]);
                 $checkout_session = \Stripe\Checkout\Session::create([
@@ -120,7 +120,7 @@ class StripeCheckoutPayment implements PaymentInterface
 
             $price= $stripe->prices->create([
                     'unit_amount' => $this->plan->price *100,
-                    'currency' => 'usd',
+                    'currency' => 'aud',
                     'product' => $product->id,
                     'recurring' => ['interval' => $recurring_type],
                     'metadata' => ['planReq' => $this->planReq->id],

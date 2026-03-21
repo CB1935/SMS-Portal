@@ -558,6 +558,7 @@ Route::group(['as' => 'customer.', 'middleware' => ['auth:customer', 'email.veri
             Route::get('/get/all/transactions', 'ReportController@getAllTransactions')->name('get.all.transactions')->middleware('can:manage_reports');
             Route::get('/message/reports', 'ReportController@message_report')->name('message.reports')->middleware('can:manage_reports');
             Route::get('/get/all/messages/report', 'ReportController@getAllReports')->name('get.all.messages.report')->middleware('can:manage_reports');
+            Route::get('/message/reports/download', 'ReportController@message_reports_download')->name('download.messages.report')->middleware('can:manage_reports');
 
 
             //reseller
