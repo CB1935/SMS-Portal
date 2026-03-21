@@ -105,7 +105,7 @@ class StripeCheckoutPayment implements PaymentInterface
 
            $price= $stripe->prices->create([
                 'unit_amount' => $this->number->sell_price *100,
-                'currency' => 'usd',
+                'currency' => 'aud',
                 'recurring' => ['interval' => 'month'],
                 'product' => $product->id,
                 'metadata' => ['number_id' => $this->number->id,'customer'=>$auth_customer->id],
