@@ -83,6 +83,8 @@ class StripeCheckoutPayment implements PaymentInterface
 //        dd('lol');
         try {
             $credentials= $this->getCredentials();
+            $settings = json_decode(get_settings('local_setting'));
+            $currency = strtolower(isset($settings->currency_code) ? $settings->currency_code : 'USD');
 
             \Stripe\Stripe::setApiKey($credentials->stripe_secret_key);
             $success = route('paymentgateway::topup.stripe.success',['user'=>auth('customer')->user(), 'topup_request'=>$this->topup_request->id]);
@@ -96,7 +98,7 @@ class StripeCheckoutPayment implements PaymentInterface
 
            $price= $stripe->prices->create([
                 'unit_amount' => $this->amount *100,
-                'currency' => 'usd',
+                'currency' => $currency,
                 'product' => $product->id,
             ]);
 

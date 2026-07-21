@@ -83,6 +83,8 @@ class StripeCheckoutPayment implements PaymentInterface
 //        dd('lol');
         try {
             $credentials= $this->getCredentials();
+            $settings = json_decode(get_settings('local_setting'));
+            $currency = strtolower(isset($settings->currency_code) ? $settings->currency_code : 'USD');
 
             \Stripe\Stripe::setApiKey($credentials->stripe_secret_key);
             $success = route('customer.billing.index');
@@ -101,7 +103,7 @@ class StripeCheckoutPayment implements PaymentInterface
             if ($recurring_type == 'custom') {
                 $price= $stripe->prices->create([
                     'unit_amount' => $this->plan->price *100,
-                    'currency' => 'usd',
+                    'currency' => $currency,
                     'product' => $product->id,
                 ]);
                 $checkout_session = \Stripe\Checkout\Session::create([
@@ -110,8 +112,9 @@ class StripeCheckoutPayment implements PaymentInterface
                         'quantity' => 1,
                     ]],
                     'mode' => 'payment',
-                    'success_url' => $success,
+                    'success_url' => $success."?session_id={CHECKOUT_SESSION_ID}",
                     'cancel_url' => route('paymentgateway::payment.process.cancel'),
+                    'metadata' => ['planReq' => $this->planReq->id],
                 ]);
             }else{
                 if (substr($recurring_type, -2) === 'ly') {
@@ -120,7 +123,7 @@ class StripeCheckoutPayment implements PaymentInterface
 
             $price= $stripe->prices->create([
                     'unit_amount' => $this->plan->price *100,
-                    'currency' => 'usd',
+                    'currency' => $currency,
                     'product' => $product->id,
                     'recurring' => ['interval' => $recurring_type],
                     'metadata' => ['planReq' => $this->planReq->id],
@@ -139,51 +142,6 @@ class StripeCheckoutPayment implements PaymentInterface
                 ]);
 
             }
-            $planReq = BillingRequest::where('id',$this->planReq->id)->first();
-            $planReq->status = 'accepted';
-            $planReq->save();
-
-            $transaction= Transactions::where('ref_id',$planReq->id)->first();
-            $transaction->status='paid';
-            $transaction->save();
-
-
-            $user = Customer::find($planReq->customer_id);
-            $pre_plan = $user->plan;
-            $wallet = $user->wallet()->first();
-
-            // $plan = Plan::find($planReq->plan_id);
-            $plan = $this->plan;
-
-            if ($pre_plan) {
-                $pre_plan->update(['is_current' => 'no']);
-            }
-
-            if ($plan->recurring_type == 'weekly') {
-                $time = \Illuminate\Support\Carbon::now()->addWeek();
-            } else if ($plan->recurring_type == 'monthly') {
-                $time = \Carbon\Carbon::now()->addMonth();
-            } else if ($plan->recurring_type == 'yearly') {
-                $time = Carbon::now()->addYear();
-            } else if ($plan->recurring_type == 'custom') {
-                $date = json_decode($plan->custom_date);
-                $time = isset($date->from) ? new \DateTime($date->from) : '';
-            }
-
-            $user->plan()->create([
-                'is_current' => 'yes', 'price' => $plan->price, 'expire_date' => $time, 'plan_id' => $plan->id,
-                'sms_sending_limit' => $plan->sms_sending_limit, 'max_contact' => $plan->max_contact, 'contact_group_limit' => $plan->contact_group_limit,
-                'sms_unit_price' => $plan->sms_unit_price, 'free_sms_credit' => $plan->free_sms_credit, 'country' => $plan->country, 'coverage_ids' => $plan->coverage_ids,
-                'api_availability' => $plan->api_availability, 'sender_id_verification' => $plan->sender_id_verification,
-                'unlimited_sms_send' => $plan->unlimited_sms_send, 'unlimited_contact' => $plan->unlimited_contact, 'unlimited_contact_group' => $plan->unlimited_contact_group,
-                'dlt' => $plan->dlt,
-                'plan_type' => $plan->plan_use_type,
-                'status' => 'accepted',
-                'renew_date' => Carbon::now(),
-                'current_credit' => $wallet->credit + $plan->free_sms_credit,
-                'current_credit_date' => now()->format('Y-m-d H:i:s'),
-            ]);
-
             $this->redirect_url = $checkout_session->url;
             $this->will_redirect = true;
             $this->return_view = null;

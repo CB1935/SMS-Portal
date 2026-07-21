@@ -104,6 +104,9 @@ class StripePayment implements PaymentInterface
     /*Custom Function*/
     function stripePayment($number, $req)
     {
+        $settings = json_decode(get_settings('local_setting'));
+        $currency = strtolower(isset($settings->currency_code) ? $settings->currency_code : 'USD');
+
         $credentials = json_decode(get_settings('payment_gateway'));
         if (!$credentials->stripe_pub_key || !$credentials->stripe_secret_key) {
             throw new \Exception(trans('Invalid payment'));
@@ -113,7 +116,7 @@ class StripePayment implements PaymentInterface
 
         return $stripe->charges->create([
             'amount' => $number->sell_price * 100,
-            'currency' => "USD",
+            'currency' => $currency,
             'source' => $req->stripeToken,
             'description' => 'User:' . auth('customer')->user()->email . ' changed number to ' . $number->title,
         ]);

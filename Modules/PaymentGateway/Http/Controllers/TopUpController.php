@@ -201,7 +201,7 @@ class TopUpController extends Controller
                         return redirect()->route('customer.dashboard')->withErrors(['msg' => trans('Invalid payment Request')]);
                     }
                     $sellerWallet = $seller->wallet()->first();
-                    if ($sellerWallet->credit > $topup_request->credit) {
+                    if ($sellerWallet->credit >= $topup_request->credit) {
                         $wallet->credit = $wallet->credit + $topup_request->credit;
                         $wallet->save();
 
@@ -309,7 +309,7 @@ class TopUpController extends Controller
                         return redirect()->route('customer.dashboard')->withErrors(['msg' => trans('Invalid payment Request')]);
                     }
                     $sellerWallet = $seller->wallet()->first();
-                    if ($sellerWallet->credit > $topup_request->credit) {
+                    if ($sellerWallet->credit >= $topup_request->credit) {
                         $wallet->credit = $wallet->credit + $topup_request->credit;
                         $wallet->save();
 

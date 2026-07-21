@@ -67,6 +67,8 @@ class StripeCheckoutPayment implements PaymentInterface
 //        dd('lol');
         try {
             $credentials= $this->getCredentials();
+            $settings = json_decode(get_settings('local_setting'));
+            $currency = strtolower(isset($settings->currency_code) ? $settings->currency_code : 'USD');
 
             \Stripe\Stripe::setApiKey($credentials->stripe_secret_key);
             $success = route('customer.sender-id.index');
@@ -80,7 +82,7 @@ class StripeCheckoutPayment implements PaymentInterface
             $price = json_decode(get_settings('senderid_price'))->sender_id_price;
            $price= $stripe->prices->create([
                 'unit_amount' => $price *100,
-                'currency' => 'usd',
+                'currency' => $currency,
                 'product' => $product->id,
             ]);
 

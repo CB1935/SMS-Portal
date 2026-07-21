@@ -49,7 +49,7 @@ class ProcessPayment
             $gateway->plan($this->plan);
             $gateway->request($this->request);
             $gateway->plan_request($this->planReq);
-        } else if ($this->gateway == 'stripe') {
+        } else if (in_array($this->gateway, ['stripe', 'card'])) {
             $gateway = new StripePayment();
             $gateway->plan($this->plan);
             $gateway->request($this->request);

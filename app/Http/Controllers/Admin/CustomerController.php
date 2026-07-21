@@ -745,7 +745,7 @@ class CustomerController extends Controller
                 $sellerWallet = $seller->wallet()->first();
 
                 if ($plan->free_sms_credit > 0) {
-                    if ($sellerWallet->credit > $plan->free_sms_credit) {
+                    if ($sellerWallet->credit >= $plan->free_sms_credit) {
                         $wallet->credit = $wallet->credit + $plan->free_sms_credit;
                         $wallet->save();
 

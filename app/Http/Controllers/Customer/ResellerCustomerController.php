@@ -250,7 +250,7 @@ class ResellerCustomerController extends Controller
             $sellerWallet = auth('customer')->user()->wallet()->first();
 
             if ($plan->free_sms_credit > 0) {
-                if ($sellerWallet->credit > $plan->free_sms_credit) {
+                if ($sellerWallet->credit >= $plan->free_sms_credit) {
                     $wallet->credit = $wallet->credit + $plan->free_sms_credit;
                     $wallet->save();
 
@@ -548,7 +548,7 @@ class ResellerCustomerController extends Controller
            $sellerWallet = auth('customer')->user()->wallet()->first();
 
            if ($plan->free_sms_credit > 0) {
-               if ($sellerWallet->credit > $plan->free_sms_credit) {
+               if ($sellerWallet->credit >= $plan->free_sms_credit) {
                    $wallet->credit = $wallet->credit + $plan->free_sms_credit;
                    $wallet->save();
 
@@ -603,7 +603,7 @@ class ResellerCustomerController extends Controller
 
 
         if(isset($request->select_type) && $request->select_type=='add'){
-            if(isset($request->credit) && $request->credit > 0 && $sellerWallet->credit > $request->credit){
+            if(isset($request->credit) && $request->credit > 0 && $sellerWallet->credit >= $request->credit){
 //                Customer
                 $wallet->credit = $wallet->credit + $request->credit;
                 $wallet->save();

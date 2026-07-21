@@ -904,19 +904,22 @@ class InboundController extends Controller
 
             \Stripe\Stripe::setApiKey($credentials->stripe_secret_key);
 
-            $endpoint_secret = 'we_1Rl3KCIk5xKUPoaxsa4qK0yh'; // Replace with your actual webhook secret
+            $endpoint_secret = isset($credentials->stripe_webhook_secret) && $credentials->stripe_webhook_secret
+                ? $credentials->stripe_webhook_secret
+                : env('STRIPE_WEBHOOK_SECRET');
 
             $payload = $request->getContent();
+            $sigHeader = $request->header('Stripe-Signature');
 
             try {
-                $event = \Stripe\Event::constructFrom(
-                    json_decode($payload, true)
-                );
+                if ($endpoint_secret && $sigHeader) {
+                    $event = \Stripe\Webhook::constructEvent($payload, $sigHeader, $endpoint_secret);
+                } else {
+                    $event = \Stripe\Event::constructFrom(json_decode($payload, true));
+                }
             } catch (\Stripe\Exception\SignatureVerificationException $e) {
-                // Invalid signature
                 return response('Webhook signature verification failed.', 400);
             } catch (\UnexpectedValueException $e) {
-                // Invalid payload
                 return response('Invalid payload.', 400);
             }
 

@@ -112,12 +112,14 @@ class StripePayment implements PaymentInterface
     /*Custom Function*/
     function stripePayment($amount, $credentials, $request)
     {
+        $settings = json_decode(get_settings('local_setting'));
+        $currency = strtolower(isset($settings->currency_code) ? $settings->currency_code : 'USD');
 
         $stripe = new \Stripe\StripeClient($credentials->stripe_secret_key);
 
         return $stripe->charges->create([
             'amount' => $amount * 100,
-            'currency' => "USD",
+            'currency' => $currency,
             'source' => $request->stripeToken,
             'description' => 'User:' . auth('customer')->user()->email,
         ]);
@@ -159,7 +161,7 @@ class StripePayment implements PaymentInterface
                         throw new \Exception('Invalid Payment');
                     }
                     $sellerWallet = $seller->wallet()->first();
-                    if ($sellerWallet->credit > $topup_request->credit) {
+                    if ($sellerWallet->credit >= $topup_request->credit) {
                         $wallet->credit = $wallet->credit + $topup_request->credit;
                         $wallet->save();
 

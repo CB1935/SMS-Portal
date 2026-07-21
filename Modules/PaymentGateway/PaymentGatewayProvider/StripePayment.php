@@ -83,7 +83,7 @@ class StripePayment implements PaymentInterface
             $request = $this->request;
             $payment = $this->stripePayment($plan, $request);
             if (isset($payment->id)) {
-                $planReq = $this->plan_request();
+                $planReq = $this->planReq;
                 $planReq->status = 'accepted';
                 $planReq->save();
                 $user = auth('customer')->user();
@@ -109,6 +109,9 @@ class StripePayment implements PaymentInterface
     /*Custom Function*/
     function stripePayment($plan, $req)
     {
+        $settings = json_decode(get_settings('local_setting'));
+        $currency = strtolower(isset($settings->currency_code) ? $settings->currency_code : 'USD');
+
         $credentials = json_decode(get_settings('payment_gateway'));
         if (!$credentials->stripe_pub_key || !$credentials->stripe_secret_key) {
             throw new \Exception(trans('Invalid payment'));
@@ -118,7 +121,7 @@ class StripePayment implements PaymentInterface
 
         return $stripe->charges->create([
             'amount' => $plan->price * 100,
-            'currency' => "USD",
+            'currency' => $currency,
             'source' => $req->stripeToken,
             'description' => 'User:' . auth('customer')->user()->email . ' changed plan to ' . $plan->title,
         ]);

@@ -606,22 +606,32 @@ $credentials->authorize_net_status=='active')
 
         // Handle form submission.
         var form = document.getElementById('payment-form');
+        let isSubmitting = false;
 
         form.addEventListener('submit', function (event) {
             event.preventDefault();
+            if (isSubmitting) {
+                return;
+            }
             var cardRadio = document.getElementById('cardRadio');
             if (cardRadio.checked) {
+                isSubmitting = true;
+                $('#paynow').attr('disabled', 'true');
                 stripe.createToken(card).then(function (result) {
                     if (result.error) {
                         // Inform the user if there was an error.
                         var errorElement = document.getElementById('card-errors');
                         errorElement.textContent = result.error.message;
+                        isSubmitting = false;
+                        $('#paynow').removeAttr('disabled');
                     } else {
                         // Send the token to your server.
                         stripeTokenHandler(result.token);
                     }
                 });
             } else {
+                isSubmitting = true;
+                $('#paynow').attr('disabled', 'true');
                 form.submit();
             }
         });
@@ -630,6 +640,7 @@ $credentials->authorize_net_status=='active')
         function stripeTokenHandler(token) {
             // Insert the token ID into the form so it gets submitted to the server
             var form = document.getElementById('payment-form');
+            form.querySelectorAll('input[name="stripeToken"]').forEach(function (node) { node.remove(); });
             var hiddenInput = document.createElement('input');
             hiddenInput.setAttribute('type', 'hidden');
             hiddenInput.setAttribute('name', 'stripeToken');

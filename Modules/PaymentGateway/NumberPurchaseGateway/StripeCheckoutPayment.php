@@ -81,6 +81,8 @@ class StripeCheckoutPayment implements PaymentInterface
 
         try {
             $credentials= $this->getCredentials();
+            $settings = json_decode(get_settings('local_setting'));
+            $currency = strtolower(isset($settings->currency_code) ? $settings->currency_code : 'USD');
 
             \Stripe\Stripe::setApiKey($credentials->stripe_secret_key);
             $success = route('customer.numbers.purchase.bypayment');
@@ -105,7 +107,7 @@ class StripeCheckoutPayment implements PaymentInterface
 
            $price= $stripe->prices->create([
                 'unit_amount' => $this->number->sell_price *100,
-                'currency' => 'usd',
+                'currency' => $currency,
                 'recurring' => ['interval' => 'month'],
                 'product' => $product->id,
                 'metadata' => ['number_id' => $this->number->id,'customer'=>$auth_customer->id],
